@@ -70,6 +70,7 @@ export const ItemHeader: React.FC<ItemHeaderProps> = ({
 }) => {
   const ctx = useTemplateContext();
   const isReadOnly = readOnly ?? ctx.readOnly;
+  const isReadOnlyThumbnail = ctx.readOnlyThumbnail;
   const formattedLocation = formatItemLocation(location);
   const safeUrl = typeof url === 'string' ? url.trim() : '';
 
@@ -169,6 +170,19 @@ export const ItemHeader: React.FC<ItemHeaderProps> = ({
         );
       }
       return null;
+    }
+
+    if (isReadOnlyThumbnail) {
+      return (
+        <span
+          className={`text-xs font-medium ${linkClassName}`}
+          style={{
+            color: 'var(--theme-accent, var(--theme-primary, #2563eb))',
+          }}
+        >
+          {formatLinkLabel(safeUrl)}
+        </span>
+      );
     }
 
     return (

@@ -34,6 +34,7 @@ export const ContactRow: React.FC<ContactRowProps> = ({
   const ctx = useTemplateContext();
   const resume = propResume || ctx.resume;
   const isReadOnly = propReadOnly ?? ctx.readOnly;
+  const isReadOnlyThumbnail = ctx.readOnlyThumbnail;
   const updateBasics = onUpdateBasics || ctx.updateBasics;
 
   if (!resume) return null;
@@ -84,13 +85,22 @@ export const ContactRow: React.FC<ContactRowProps> = ({
       icon: <EnvelopeIcon className="h-3.5 w-3.5 shrink-0 opacity-70" aria-hidden="true" />,
       content:
         isReadOnly && basics.email ? (
-          <a
-            href={`mailto:${basics.email}`}
-            className={linkClassName}
-            style={{ color: 'var(--theme-primary, #334155)' }}
-          >
-            {basics.email}
-          </a>
+          isReadOnlyThumbnail ? (
+            <span
+              className={linkClassName}
+              style={{ color: 'var(--theme-primary, #334155)' }}
+            >
+              {basics.email}
+            </span>
+          ) : (
+            <a
+              href={`mailto:${basics.email}`}
+              className={linkClassName}
+              style={{ color: 'var(--theme-primary, #334155)' }}
+            >
+              {basics.email}
+            </a>
+          )
         ) : (
           <InlineEdit
             value={basics.email || ''}
@@ -109,9 +119,13 @@ export const ContactRow: React.FC<ContactRowProps> = ({
       icon: <PhoneIcon className="h-3.5 w-3.5 shrink-0 opacity-70" aria-hidden="true" />,
       content:
         isReadOnly && basics.phone ? (
-          <a href={`tel:${basics.phone}`} className="hover:underline">
-            {basics.phone}
-          </a>
+          isReadOnlyThumbnail ? (
+            <span>{basics.phone}</span>
+          ) : (
+            <a href={`tel:${basics.phone}`} className="hover:underline">
+              {basics.phone}
+            </a>
+          )
         ) : (
           <InlineEdit
             value={basics.phone || ''}
@@ -140,7 +154,14 @@ export const ContactRow: React.FC<ContactRowProps> = ({
       ) : (
         <LinkIcon className="h-3.5 w-3.5 shrink-0 opacity-70" aria-hidden="true" />
       ),
-      content: (
+      content: isReadOnlyThumbnail ? (
+        <span
+          className={linkClassName}
+          style={{ color: 'var(--theme-accent, var(--theme-primary, #2563eb))' }}
+        >
+          {link.label}
+        </span>
+      ) : (
         <a
           href={link.href}
           target="_blank"

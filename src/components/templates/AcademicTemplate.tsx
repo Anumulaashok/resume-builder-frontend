@@ -63,7 +63,8 @@ function getAcademicOrderedSections(
 const AcademicPublicationsSection: React.FC<{ section: ISection }> = ({
   section,
 }) => {
-  const { readOnly, updateSectionItem, dateFormat } = useTemplateContext();
+  const { readOnly, readOnlyThumbnail, updateSectionItem, dateFormat } =
+    useTemplateContext();
   const enabledItems = Array.isArray(section.content)
     ? section.content.filter((item: any) => item && item.enabled !== false)
     : [];
@@ -180,20 +181,32 @@ const AcademicPublicationsSection: React.FC<{ section: ISection }> = ({
                       </span>
                     )}
 
-                    {itemUrl && itemUrl.trim() && (
-                      <a
-                        href={normalizeHref(itemUrl)}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="text-xs underline decoration-slate-400/80 underline-offset-2 hover:decoration-current print:decoration-slate-400"
-                        style={{
-                          color:
-                            'var(--theme-accent, var(--theme-primary, #7f1d1d))',
-                        }}
-                      >
-                        {formatLinkLabel(itemUrl)}
-                      </a>
-                    )}
+                    {itemUrl &&
+                      itemUrl.trim() &&
+                      (readOnlyThumbnail ? (
+                        <span
+                          className="text-xs underline decoration-slate-400/80 underline-offset-2 print:decoration-slate-400"
+                          style={{
+                            color:
+                              'var(--theme-accent, var(--theme-primary, #7f1d1d))',
+                          }}
+                        >
+                          {formatLinkLabel(itemUrl)}
+                        </span>
+                      ) : (
+                        <a
+                          href={normalizeHref(itemUrl)}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="text-xs underline decoration-slate-400/80 underline-offset-2 hover:decoration-current print:decoration-slate-400"
+                          style={{
+                            color:
+                              'var(--theme-accent, var(--theme-primary, #7f1d1d))',
+                          }}
+                        >
+                          {formatLinkLabel(itemUrl)}
+                        </a>
+                      ))}
                   </div>
 
                   <Description
