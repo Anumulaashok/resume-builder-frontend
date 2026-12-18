@@ -8,6 +8,7 @@ export type SkillStyleVariant = 'chips' | 'comma' | 'bars' | 'dots' | 'columns';
 export interface TemplateContextValue {
   resume?: IResume;
   readOnly: boolean;
+  readOnlyThumbnail: boolean;
   onChange?: (resume: IResume) => void;
   updateBasics: (field: string, value: string) => void;
   updateSectionItem: (
@@ -31,6 +32,7 @@ const noop = () => {};
 const defaultContextValue: TemplateContextValue = {
   resume: undefined,
   readOnly: true,
+  readOnlyThumbnail: false,
   onChange: undefined,
   updateBasics: noop,
   updateSectionItem: noop,
@@ -46,6 +48,7 @@ export interface TemplateProviderProps {
   resume: IResume;
   onChange?: (resume: IResume) => void;
   readOnly?: boolean;
+  readOnlyThumbnail?: boolean;
   defaultHeadingStyle?: HeadingStyleVariant;
   defaultSkillStyle?: SkillStyleVariant;
   children: React.ReactNode;
@@ -55,11 +58,16 @@ export const TemplateProvider: React.FC<TemplateProviderProps> = ({
   resume,
   onChange,
   readOnly = false,
+  readOnlyThumbnail,
   defaultHeadingStyle = 'underline',
   defaultSkillStyle = 'chips',
   children,
 }) => {
+  const parentContext = useContext(TemplateContext);
   const effectiveReadOnly = Boolean(readOnly || !onChange);
+  const effectiveReadOnlyThumbnail = Boolean(
+    readOnlyThumbnail ?? parentContext.readOnlyThumbnail
+  );
 
   const updateBasics = (field: string, value: string) => {
     if (effectiveReadOnly || !onChange) return;
@@ -121,6 +129,7 @@ export const TemplateProvider: React.FC<TemplateProviderProps> = ({
       value={{
         resume,
         readOnly: effectiveReadOnly,
+        readOnlyThumbnail: effectiveReadOnlyThumbnail,
         onChange,
         updateBasics,
         updateSectionItem,
@@ -128,6 +137,28 @@ export const TemplateProvider: React.FC<TemplateProviderProps> = ({
         headingStyle,
         skillStyle,
         dateFormat,
+      }}
+    >
+      {children}
+    </TemplateContext.Provider>
+  );
+};
+
+export interface TemplateThumbnailProviderProps {
+  enabled?: boolean;
+  children: React.ReactNode;
+}
+
+export const TemplateThumbnailProvider: React.FC<TemplateThumbnailProviderProps> = ({
+  enabled = true,
+  children,
+}) => {
+  const parentContext = useContext(TemplateContext);
+  return (
+    <TemplateContext.Provider
+      value={{
+        ...parentContext,
+        readOnlyThumbnail: enabled,
       }}
     >
       {children}

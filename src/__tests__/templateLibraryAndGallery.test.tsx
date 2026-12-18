@@ -434,6 +434,133 @@ describe('Template Library, Shared Primitives, Design Controls, and Gallery', ()
         '--theme-skill-style': 'comma',
       });
     });
+
+    it('renders zero focusable links inside gallery template cards, enforces accessible category contrast, and keeps Tab focus trap out of hidden previews', () => {
+      render(
+        <TemplateGalleryModal
+          isOpen
+          activeTemplateId="modern"
+          resume={sampleResume}
+          onSelect={jest.fn()}
+          onClose={jest.fn()}
+        />
+      );
+
+      const dialog = screen.getByRole('dialog', { name: /template gallery/i });
+      const closeButton = within(dialog).getByRole('button', {
+        name: /close template gallery/i,
+      });
+
+      // Every registered template card must contain zero [href] or nested interactive descendants
+      // and must use text-neutral-600 (7.58:1 on #fff) for the category label
+      templateRegistry.forEach((entry) => {
+        const card = within(dialog).getByTestId(`template-card-${entry.id}`);
+        expect(within(card).queryAllByRole('link', { hidden: true })).toHaveLength(0);
+        // eslint-disable-next-line testing-library/no-node-access
+        expect(card.querySelectorAll('[href]').length).toBe(0);
+        expect(
+          // eslint-disable-next-line testing-library/no-node-access
+          card.querySelectorAll(
+            'button, input, select, textarea, [tabindex]:not([tabindex="-1"])'
+          ).length
+        ).toBe(0);
+
+        const categoryLabel = within(card).getByText(entry.category);
+        expect(categoryLabel).toHaveClass('text-neutral-600');
+        expect(categoryLabel).not.toHaveClass('text-neutral-400');
+      });
+
+      // Developer & Academic thumbnails still display their link text as non-interactive spans
+      const devCanvas = within(dialog).getByTestId(
+        'template-thumbnail-canvas-developer'
+      );
+      const devLinksBar = within(devCanvas).getByTestId(
+        'developer-prominent-links'
+      );
+      expect(
+        within(devLinksBar).queryAllByRole('link', { hidden: true })
+      ).toHaveLength(0);
+      expect(devLinksBar).toHaveTextContent('github.com/mayalin');
+
+      const academicCanvas = within(dialog).getByTestId(
+        'template-thumbnail-canvas-academic'
+      );
+      const publicationsList = within(academicCanvas).getByTestId(
+        'academic-publications-list'
+      );
+      expect(
+        within(publicationsList).queryAllByRole('link', { hidden: true })
+      ).toHaveLength(0);
+
+      // Inject hidden [aria-hidden="true"] and [inert] focusable nodes to verify focus trap ignores them
+      const hiddenProbe = document.createElement('div');
+      hiddenProbe.setAttribute('aria-hidden', 'true');
+      hiddenProbe.innerHTML = '<a href="https://hidden.example.com">Hidden link</a>';
+      dialog.appendChild(hiddenProbe);
+
+      const inertProbe = document.createElement('div');
+      inertProbe.setAttribute('inert', '');
+      inertProbe.innerHTML = '<button type="button">Inert button</button>';
+      dialog.appendChild(inertProbe);
+
+      const lastTemplate = templateRegistry[templateRegistry.length - 1];
+      const lastCard = within(dialog).getByTestId(
+        `template-card-${lastTemplate.id}`
+      );
+
+      // Focus starts on close button; Shift+Tab wraps to last visible template card (skipping hidden/inert probes)
+      expect(closeButton).toHaveFocus();
+      fireEvent.keyDown(document, { key: 'Tab', shiftKey: true });
+      expect(lastCard).toHaveFocus();
+
+      // Tab from last visible template card wraps cleanly back to close button
+      fireEvent.keyDown(document, { key: 'Tab' });
+      expect(closeButton).toHaveFocus();
+    });
+
+    it('preserves live clickable <a href> links in real read-only resume previews', () => {
+      const DeveloperComp = getTemplate('developer').component;
+      const AcademicComp = getTemplate('academic').component;
+
+      const { unmount } = render(
+        <ResumePreview resume={sampleResume} readOnly />
+      );
+      const previewPage = screen.getByTestId('resume-preview-page');
+      const previewLinks = within(previewPage).getAllByRole('link');
+      expect(
+        previewLinks.some((link) =>
+          (link.getAttribute('href') || '').startsWith('mailto:')
+        )
+      ).toBe(true);
+      expect(
+        previewLinks.some((link) =>
+          (link.getAttribute('href') || '').startsWith('tel:')
+        )
+      ).toBe(true);
+      expect(
+        previewLinks.some((link) =>
+          (link.getAttribute('href') || '').startsWith('https://')
+        )
+      ).toBe(true);
+      unmount();
+
+      const { unmount: unmountDev } = render(
+        <DeveloperComp resume={sampleResume} readOnly />
+      );
+      expect(
+        within(screen.getByTestId('developer-prominent-links')).getAllByRole(
+          'link'
+        ).length
+      ).toBeGreaterThan(0);
+      unmountDev();
+
+      render(<AcademicComp resume={sampleResume} readOnly />);
+      expect(
+        within(screen.getByTestId('academic-publications-list')).getAllByRole(
+          'link'
+        ).length
+      ).toBeGreaterThan(0);
+    });
   });
 
   describe('4. Theme CSS Variables & Grouped Design Controls', () => {

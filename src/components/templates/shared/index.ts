@@ -1,6 +1,7 @@
 export {
   TemplateContext,
   TemplateProvider,
+  TemplateThumbnailProvider,
   useTemplateContext,
 } from './TemplateContext';
 export type {
@@ -8,6 +9,7 @@ export type {
   SkillStyleVariant,
   TemplateContextValue,
   TemplateProviderProps,
+  TemplateThumbnailProviderProps,
 } from './TemplateContext';
 
 export { SectionHeading } from './SectionHeading';
