@@ -12,6 +12,7 @@ import {
 } from './registry';
 import { sampleResume } from './sampleResume';
 import { isResumeEmpty } from './templateHelpers';
+import { TemplateThumbnailProvider } from './shared';
 
 const A4_PREVIEW_WIDTH = 794;
 const A4_PREVIEW_HEIGHT = 1123;
@@ -139,14 +140,16 @@ const MiniTemplateThumbnail: React.FC<MiniTemplateThumbnailProps> = ({
           ...previewStyles,
         }}
       >
-        <PreviewComponent
-          resume={{
-            ...previewResume,
-            templateId: template.id,
-            themeConfig: cardThemeConfig,
-          }}
-          readOnly
-        />
+        <TemplateThumbnailProvider>
+          <PreviewComponent
+            resume={{
+              ...previewResume,
+              templateId: template.id,
+              themeConfig: cardThemeConfig,
+            }}
+            readOnly
+          />
+        </TemplateThumbnailProvider>
       </div>
 
       {isSelected && (
@@ -202,7 +205,7 @@ export const TemplateGalleryModal: React.FC<TemplateGalleryModalProps> = ({
           dialogRef.current.querySelectorAll<HTMLElement>(
             'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
           )
-        );
+        ).filter((el) => !el.closest('[aria-hidden="true"], [inert]'));
         if (focusable.length === 0) return;
 
         const first = focusable[0];
@@ -389,7 +392,7 @@ export const TemplateGalleryModal: React.FC<TemplateGalleryModalProps> = ({
 
                     <div className="pt-2 border-t border-neutral-100 flex items-center justify-between">
                       <LayoutIcon layout={template.layout} />
-                      <span className="text-[10px] uppercase tracking-wider font-semibold text-neutral-400">
+                      <span className="text-[10px] uppercase tracking-wider font-semibold text-neutral-600">
                         {template.category}
                       </span>
                     </div>

@@ -117,7 +117,7 @@ const BoldHeaderTemplateContent: React.FC = () => {
             >
               <ContactRow
                 variant="inline-left"
-                className="mt-2.5 !text-white/95 [&_span]:!text-white/90 [&_a]:!decoration-white/60 hover:[&_a]:!decoration-white [&_input]:!text-slate-900"
+                className="mt-2.5 !text-white/95 [&_span]:!text-white/90 [&_a]:!decoration-white/60 [&_span.underline]:!decoration-white/60 hover:[&_a]:!decoration-white [&_input]:!text-slate-900"
               />
             </div>
           </div>

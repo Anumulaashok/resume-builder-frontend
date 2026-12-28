@@ -149,7 +149,7 @@ const DeveloperProjectsSection: React.FC<{ section: ISection }> = ({ section }) 
 };
 
 const DeveloperTemplateContent: React.FC = () => {
-  const { resume, readOnly, updateBasics } = useTemplateContext();
+  const { resume, readOnly, readOnlyThumbnail, updateBasics } = useTemplateContext();
   if (!resume) return null;
 
   const basics = resume.content?.basics || {};
@@ -269,31 +269,54 @@ const DeveloperTemplateContent: React.FC = () => {
                       data-testid="developer-prominent-links"
                       className="flex flex-wrap sm:justify-end gap-1.5 shrink-0"
                     >
-                      {prominentLinks.map((link) => (
-                        <a
-                          key={link.key}
-                          href={link.href}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md border text-xs font-medium bg-slate-50 hover:bg-slate-100 transition-colors print:bg-slate-50"
-                          style={{
-                            fontFamily: MONO_STACK,
-                            borderColor:
-                              'var(--theme-accent, var(--theme-primary, #0284c7))',
-                            color: 'var(--theme-primary, #0f172a)',
-                          }}
-                        >
-                          <span
-                            style={{
-                              color:
-                                'var(--theme-accent, var(--theme-primary, #0284c7))',
-                            }}
+                      {prominentLinks.map((link) => {
+                        const sharedClassName =
+                          'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md border text-xs font-medium bg-slate-50 hover:bg-slate-100 transition-colors print:bg-slate-50';
+                        const sharedStyle: React.CSSProperties = {
+                          fontFamily: MONO_STACK,
+                          borderColor:
+                            'var(--theme-accent, var(--theme-primary, #0284c7))',
+                          color: 'var(--theme-primary, #0f172a)',
+                        };
+                        const linkInner = (
+                          <>
+                            <span
+                              style={{
+                                color:
+                                  'var(--theme-accent, var(--theme-primary, #0284c7))',
+                              }}
+                            >
+                              {renderLinkIcon(link.key)}
+                            </span>
+                            <span>{link.label}</span>
+                          </>
+                        );
+
+                        if (readOnlyThumbnail) {
+                          return (
+                            <span
+                              key={link.key}
+                              className={sharedClassName}
+                              style={sharedStyle}
+                            >
+                              {linkInner}
+                            </span>
+                          );
+                        }
+
+                        return (
+                          <a
+                            key={link.key}
+                            href={link.href}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className={sharedClassName}
+                            style={sharedStyle}
                           >
-                            {renderLinkIcon(link.key)}
-                          </span>
-                          <span>{link.label}</span>
-                        </a>
-                      ))}
+                            {linkInner}
+                          </a>
+                        );
+                      })}
                     </div>
                   )}
                 </div>
